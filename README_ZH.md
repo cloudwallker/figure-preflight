@@ -84,3 +84,5 @@ Linux 使用 `.venv/bin/python` 与 `npx playwright install --with-deps chromium
 项目采用 MIT 许可；字体与颜色模型的独立许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 输入上限为 2 MiB、4,096 元素、4,096 原始 path 命令、每几何序列 1,024 等效命令、展开后 2,048 命令。实际 ceil 视口像素面积乘保守绘制权重不得超过 1.28 亿；超限显示 limited，缩小最终图宽可恢复预览。完整上限与回放规则见 [支持范围](docs/support.md)。
+
+最终宽度输入框提供 85、120、170、180 mm 四个候选值，也可输入期刊要求的具体尺寸并重新检查。

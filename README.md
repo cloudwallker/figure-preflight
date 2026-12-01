@@ -84,3 +84,5 @@ The 39 synthetic SVG files cover 20 themes, including 20 distinct known-defect m
 Contributions should include a small synthetic reproduction, expected units/status and an independent reference where geometry changes. Run the pinned tests on both browsers. Keep unknown coverage visible, preserve limits and avoid real private figures in fixtures. Open issues should describe browser/version and source export settings. User interviews and adoption validation remain future research.
 
 MIT licensed project. Font and color-model notices are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The final-width field suggests 85, 120, 170 and 180 mm. Choose a suggested size or type the exact publication width to recalculate the figure checks.

@@ -93,3 +93,12 @@ test('a pending simulation preserves the selected finding and cannot remount aft
   expect(await root.evaluate(node=>!node.isConnected&&!node.hasChildNodes())).toBe(true);
  }
 });
+
+test('offers common final widths and still accepts custom values',async({page})=>{
+ await page.goto('/app');
+ const width=page.locator('#width');
+ await expect(width).toHaveAttribute('list','width-presets');
+ expect(await page.locator('#width-presets option').evaluateAll(options=>options.map(option=>(option as HTMLOptionElement).value))).toEqual(['85','120','170','180']);
+ await width.fill('92.5');
+ await expect(width).toHaveValue('92.5');
+});
