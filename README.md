@@ -32,6 +32,8 @@ Open `http://127.0.0.1:48626`. The server serves only its generated asset allowl
 4. Restore **85 mm / 6 pt** and import [fixed.svg](examples/fixed.svg). The four corresponding issues disappear.
 5. Compare original, grayscale, protanopia and deuteranopia previews. Record viewing conditions and your own color judgment. Save JSON or, once previews are ready, HTML. HTML includes figure content and can be reopened offline.
 
+For figures made only of vector shapes, the browser can prepare the color previews asynchronously. Figures containing text use the SVG renderer to preserve the embedded font.
+
 The demonstration uses synthetic data. On a default-scale desktop display, red and green series become close in grayscale; line styles and labels help distinguish them. This is an inspection note, not an automated color-accessibility verdict. Simulations use the published Machado model at severity 100% and a linear-light grayscale model.
 
 ## Export text from Matplotlib
