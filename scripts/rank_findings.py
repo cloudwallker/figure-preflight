@@ -1,0 +1,38 @@
+"""Rank measured typography and stroke findings by the percentage below their own threshold. Each item retains the SVG object and rule IDs so it can be located in the viewer."""
+import argparse
+import json
+from pathlib import Path
+import math
+
+
+def summarize(data):
+    if data["schemaVersion"] != 1:
+        raise ValueError("unsupported figure report")
+    rows = []
+    for finding in data["findings"]:
+        actual, threshold = finding.get("actualPt"), finding.get("thresholdPt")
+        if actual is None or threshold is None:
+            continue
+        if not all(type(v) in (int, float) and math.isfinite(v) for v in (actual, threshold)) or threshold <= 0 or actual < 0:
+            raise ValueError("invalid point measurement")
+        rows.append({"object": finding["objectId"], "rule": finding["ruleId"],
+                     "actual_pt": actual, "threshold_pt": threshold,
+                     "shortfall_percent": round(100 * max(0, threshold - actual) / threshold, 3)})
+    return sorted(rows, key=lambda row: (-row["shortfall_percent"], row["object"], row["rule"]))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="path to the saved input file")
+    args = parser.parse_args()
+    try:
+        with args.input.open(encoding="utf-8-sig") as source:
+            data = json.load(source)
+        result = summarize(data)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        parser.exit(2, f"Invalid input: {exc}\n")
+    print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

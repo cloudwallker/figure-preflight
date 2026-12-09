@@ -84,3 +84,9 @@ The 39 synthetic SVG files cover 20 themes, including 20 distinct known-defect m
 Contributions should include a small synthetic reproduction, expected units/status and an independent reference where geometry changes. Run the pinned tests on both browsers. Keep unknown coverage visible, preserve limits and avoid real private figures in fixtures. Open issues should describe browser/version and source export settings. User interviews and adoption validation remain future research.
 
 MIT licensed project. Font and color-model notices are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Rank measured typography and stroke findings by the percentage below their own threshold. Each item retains the SVG object and rule IDs so it can be located in the viewer.
+
+```sh
+python scripts/rank_findings.py examples/bad-85mm.json
+```
