@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: python -m unittest discover -s tests -p test_rank_findings.py
       - run: python -m venv .venv
       - if: runner.os == 'Windows'
         run: .venv/Scripts/python -m pip install --require-hashes -r tools/requirements-fixtures.txt

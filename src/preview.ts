@@ -42,8 +42,24 @@ async function rasterSource(s:Scene,source:SVGSVGElement):Promise<Uint8ClampedAr
  const doc=source.ownerDocument,outer=svg(doc,'svg',{xmlns:NS,width:String(s.pixelWidth),height:String(s.pixelHeight),viewBox:`0 0 ${s.width} ${s.height}`});outer.setAttribute('overflow','hidden');
  const style=svg(doc,'style');style.textContent=`@font-face{font-family:'DejaVu Sans';font-style:normal;font-weight:400;src:url(data:font/ttf;base64,${s.font.base64})}`;outer.append(style,source.cloneNode(true));
  const blob=new Blob([new XMLSerializer().serializeToString(outer)],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),image=new Image(),canvas=doc.createElement('canvas');canvas.width=s.pixelWidth;canvas.height=s.pixelHeight;
- try{image.src=url;await image.decode();checkScene(s);await yieldTask();checkScene(s);const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)throw Error('PREVIEW_CANVAS_UNAVAILABLE');context.drawImage(image,0,0);return context.getImageData(0,0,s.pixelWidth,s.pixelHeight).data;}
- finally{image.src='';URL.revokeObjectURL(url);canvas.width=canvas.height=0;outer.replaceChildren();}
+ let bitmap:ImageBitmap|undefined;
+ try{
+  image.src=url;
+  await image.decode();checkScene(s);
+  await yieldTask();checkScene(s);
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  if(!context)throw Error('PREVIEW_CANVAS_UNAVAILABLE');
+  // Pre-rasterize vector geometry asynchronously before the synchronous pixel read.
+  // Text needs the native SVG draw path to preserve embedded-font glyph coverage.
+  if(typeof createImageBitmap==='function'&&!source.querySelector('text,tspan')){
+   try{bitmap=await createImageBitmap(image);}
+   catch{/* A browser may decode an SVG image but decline its bitmap conversion. */}
+   checkScene(s);
+  }
+  context.drawImage(bitmap??image,0,0);
+  return context.getImageData(0,0,s.pixelWidth,s.pixelHeight).data;
+ }
+ finally{bitmap?.close();image.src='';URL.revokeObjectURL(url);canvas.width=canvas.height=0;outer.replaceChildren();}
 }
 async function convert(s:Scene,mode:Exclude<PreviewMode,'original'>,source:SVGSVGElement):Promise<Snapshot>{
  checkScene(s);if(!s.source)s.source=rasterSource(s,source);const pixels=new Uint8ClampedArray(await s.source);checkScene(s);const linear=Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}),matrix=matrices[mode];

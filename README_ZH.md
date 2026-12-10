@@ -32,6 +32,8 @@ npm run serve
 4. 恢复 **85 mm / 6 pt**，导入 [fixed.svg](examples/fixed.svg)，对应四处缺陷消失。
 5. 人工比较四幅图，记录显示条件、配色判断与备注。JSON 可在测量结果生成后保存；HTML 等四幅预览就绪后保存，并可在断网浏览器中重新打开。
 
+对于仅含矢量图形的 SVG，浏览器可异步生成配色预览。含文字的图件沿用 SVG 原生绘制，以保留内嵌字体的字形。
+
 示例为自行生成的合成数据。在桌面默认缩放条件下，红绿系列在灰度预览中亮度接近，需要结合线型和标签区分。这是人工观察记录；工具不会自动给出“配色通过”结论。红、绿色觉模拟采用有出处的 Machado 模型，严重度为 100%；灰度按线性光亮度计算。
 
 ## 从 Matplotlib 保留文字导出
@@ -84,3 +86,9 @@ Linux 使用 `.venv/bin/python` 与 `npx playwright install --with-deps chromium
 项目采用 MIT 许可；字体与颜色模型的独立许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 输入上限为 2 MiB、4,096 元素、4,096 原始 path 命令、每几何序列 1,024 等效命令、展开后 2,048 命令。实际 ceil 视口像素面积乘保守绘制权重不得超过 1.28 亿；超限显示 limited，缩小最终图宽可恢复预览。完整上限与回放规则见 [支持范围](docs/support.md)。
+
+按各自阈值的相对差距排序字号和线宽问题，保留对象与规则编号，便于回到查看器定位。
+
+```sh
+python scripts/rank_findings.py examples/bad-85mm.json
+```
