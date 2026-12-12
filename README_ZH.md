@@ -98,3 +98,7 @@ python scripts/rank_findings.py examples/bad-85mm.json
 在线查看或打开离线 HTML 时，可单独查看小字或细线，切换筛选后仍保留选中的图形。`--top` 按原始差距排序，最后才对百分比取整到三位小数。
 
 最终宽度输入框提供 85、120、170、180 mm 四个候选值，也可输入期刊要求的具体尺寸并重新检查。
+
+## 复查单个 SVG 对象
+
+`python scripts/rank_findings.py report.json --object-id axis --top 5` 精确匹配对象编号。仍校验全部测量行，按未舍入的差距排序。

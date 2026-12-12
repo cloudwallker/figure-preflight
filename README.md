@@ -98,3 +98,7 @@ python scripts/rank_findings.py examples/bad-85mm.json
 Filter the findings list by small text or thin strokes in the app or saved HTML. The selection stays pinned while you filter. `--top` ranks the original measurements before rounding the displayed percentage.
 
 The final-width field suggests 85, 120, 170 and 180 mm. Choose a suggested size or type the exact publication width to recalculate the figure checks.
+
+## Check one SVG object
+
+`python scripts/rank_findings.py report.json --object-id axis --top 5` selects an exact ID. All measured rows are validated. Ranking uses unrounded deficits.

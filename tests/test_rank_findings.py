@@ -10,6 +10,14 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "rank_findings.py"
 
 
 class RankFindingsTest(unittest.TestCase):
+    def test_select_object_before_limiting_but_after_validation(self):
+        rows = [dict(objectId=k, ruleId="SMALL_TEXT", thresholdPt=6, actualPt=v)
+                for k, v in [("axis", 5), ("title", 1), ("axis", 4)]]
+        out = self.run_report(rows, "--object-id", "axis", "--top", "1")
+        self.assertEqual([r["actual_pt"] for r in json.loads(out.stdout)], [4])
+        rows[1]["actualPt"] = -1
+        self.assertEqual(self.run_report(rows, "--object-id", "axis").returncode, 2)
+
     def run_report(self, findings, *args):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "report.json"
