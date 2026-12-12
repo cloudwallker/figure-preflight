@@ -1,6 +1,36 @@
 import {test,expect} from '@playwright/test';
 import {pngPixels} from './png.ts';
 const modes=['original','grayscale','protanopia-simulation','deuteranopia-simulation'];
+test('vector bitmap previews match both SVG fallback paths, including local use and clipping', async ({page}) => {
+ await page.goto('/');
+ await page.waitForFunction(() => Boolean((window as any).ready));
+ const result = await page.evaluate(async () => {
+  const w = window as any;
+  const nativeBitmap = w.createImageBitmap;
+  const font = await (await fetch('/font-assets.json')).json();
+  const xml = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 40"><defs><style>*{stroke-linejoin:round;stroke-linecap:butt}</style><rect id="block" width="32" height="26" fill="#cc3333" opacity=".5"/><clipPath id="window"><rect x="10" y="2" width="40" height="28"/></clipPath></defs><g clip-path="url(#window)"><use href="#block" x="4" y="4"/><use href="#block" x="23" y="9"/></g></svg>';
+  const prepared = w.api.parseSvg(new TextEncoder().encode(xml), 'clipped.svg').prepared;
+  const finalSize = {widthPx:80,heightPx:40,widthMm:80*25.4/96,heightMm:40*25.4/96};
+  const snapshots: string[] = [];
+  let conversions = 0, successfulConversions = 0;
+  try {
+   for (const strategy of ['native', 'unavailable', 'rejected']) {
+    w.createImageBitmap = strategy === 'unavailable' ? undefined : (image: HTMLImageElement) => {
+     conversions++;
+     if (strategy === 'rejected') return Promise.reject(new Error('Unsupported SVG bitmap'));
+     return nativeBitmap.call(w, image).then((bitmap:ImageBitmap) => {successfulConversions++;return bitmap;});
+    };
+    const handle = w.api.createPreview(prepared, 'grayscale', document.querySelector('#previews'), {font,finalSize,onSelect:()=>{}});
+    try {
+     await w.api.whenPreviewReady(handle);
+     snapshots.push(handle.root.querySelector('image').getAttribute('href'));
+    } finally { handle.dispose(); }
+   }
+  } finally { w.createImageBitmap = nativeBitmap; }
+  return {conversions,successfulConversions,matches: snapshots.every(value => value.startsWith('data:image/png;') && value === snapshots[0])};
+ });
+ expect(result).toEqual({conversions:2,successfulConversions:1,matches:true});
+});
 test('retained disposed handles release completed snapshot objects and owned DOM',async({page,browserName})=>{
  await page.goto('/');await page.waitForFunction(()=>Boolean((window as any).ready));
  await page.evaluate(async()=>{const w=window as any,a=w.api,font=await(await fetch('/font-assets.json')).json(),p=a.parseSvg(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><rect width="100" height="50" fill="red"/></svg>'),'release.svg').prepared,finalSize={widthPx:100,heightPx:50,widthMm:100*25.4/96,heightMm:50*25.4/96},measurement={revision:1,finalSize,run:{status:'complete',stopReason:null}};

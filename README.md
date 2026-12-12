@@ -32,6 +32,8 @@ Open `http://127.0.0.1:48626`. The server serves only its generated asset allowl
 4. Restore **85 mm / 6 pt** and import [fixed.svg](examples/fixed.svg). The four corresponding issues disappear.
 5. Compare original, grayscale, protanopia and deuteranopia previews. Record viewing conditions and your own color judgment. Save JSON or, once previews are ready, HTML. HTML includes figure content and can be reopened offline.
 
+For figures made only of vector shapes, the browser can prepare the color previews asynchronously. Figures containing text use the SVG renderer to preserve the embedded font.
+
 The demonstration uses synthetic data. On a default-scale desktop display, red and green series become close in grayscale; line styles and labels help distinguish them. This is an inspection note, not an automated color-accessibility verdict. Simulations use the published Machado model at severity 100% and a linear-light grayscale model.
 
 ## Export text from Matplotlib
@@ -84,5 +86,15 @@ The 39 synthetic SVG files cover 20 themes, including 20 distinct known-defect m
 Contributions should include a small synthetic reproduction, expected units/status and an independent reference where geometry changes. Run the pinned tests on both browsers. Keep unknown coverage visible, preserve limits and avoid real private figures in fixtures. Open issues should describe browser/version and source export settings. User interviews and adoption validation remain future research.
 
 MIT licensed project. Font and color-model notices are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Rank measured typography and stroke findings by the percentage below their own threshold. Each item retains the SVG object and rule IDs so it can be located in the viewer.
+
+```sh
+python scripts/rank_findings.py examples/bad-85mm.json
+```
+
+`python scripts/rank_findings.py report.json --rule SMALL_TEXT --top 10` ranks the ten largest relative text shortfalls. Use `THIN_STROKE` for strokes. The complete input is checked before filtering.
+
+Filter the findings list by small text or thin strokes in the app or saved HTML. The selection stays pinned while you filter. `--top` ranks the original measurements before rounding the displayed percentage.
 
 The final-width field suggests 85, 120, 170 and 180 mm. Choose a suggested size or type the exact publication width to recalculate the figure checks.

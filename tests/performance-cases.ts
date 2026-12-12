@@ -70,3 +70,18 @@ export function pressureCases():Pressure[]{
  const combined2=wrap(admitted2,'0 0 10 10').replace('height="72pt"','height="144pt"');result.push({name:'render2-combined-admitted-bounds',xml:combined2.replace('</svg>','<!--'+' '.repeat(2097152-combined2.length-7)+'--></svg>'),widthMm:500,expected:'accepted',texture:true});
  return result;
 }
+
+export const PRESSURE_GROUP_SIZE = 24;
+
+export function selectedPressureCases(): Pressure[] {
+ const filter = process.env.FIGURE_PRESSURE_FILTER;
+ const selected = pressureCases().filter(c => !filter || c.name.includes(filter));
+ const raw = process.env.FIGURE_PRESSURE_GROUP;
+ if (raw === undefined) return selected;
+ const group = Number(raw);
+ const offset = group * PRESSURE_GROUP_SIZE;
+ if (!Number.isSafeInteger(group) || group < 0 || offset >= selected.length) {
+  throw new Error('Invalid pressure group: ' + raw);
+ }
+ return selected.slice(offset, offset + PRESSURE_GROUP_SIZE);
+}

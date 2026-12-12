@@ -2,10 +2,10 @@ import {test,expect} from '@playwright/test';
 import {performance as clock} from 'node:perf_hooks';
 import {cpus,totalmem,platform,release} from 'node:os';
 import {writeFileSync} from 'node:fs';
-import {pressureCases} from './performance-cases.ts';
-test('responsiveness original-cap matrix external 100ms receipts and 50ms page probe',async({page,browser},info)=>{
+import {selectedPressureCases} from './performance-cases.ts';
+test('responsiveness original-cap matrix external 100ms receipts and 50ms page probe',{tag:'@pressure-matrix'},async({page,browser},info)=>{
  test.setTimeout(600000);
- const all:any[]=[];const selected=pressureCases().filter(c=>!process.env.FIGURE_PRESSURE_FILTER||c.name.includes(process.env.FIGURE_PRESSURE_FILTER));
+ const all:any[]=[];const selected=selectedPressureCases();
  const runs=Number(process.env.FIGURE_PRESSURE_RUNS??3);
  const device={os:platform()+' '+release(),cpu:cpus()[0].model,logicalCpus:cpus().length,ramBytes:totalmem(),browser:info.project.name,version:browser.version()};
  for(const sample of selected){

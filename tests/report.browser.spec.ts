@@ -16,7 +16,14 @@ test('near-threshold findings show distinct point sizes and the shortfall online
  const expected = ['细线 · 0.2498 pt < 0.25 pt · 差 0.0002 pt', '小字 · 5.9998 pt < 6 pt · 差 0.0002 pt'];
  const finding = page.locator('[data-finding]');
  await expect(finding).toHaveText(expected);
+ const filter = page.getByLabel('按问题类型筛选');
+ await filter.selectOption('THIN_STROKE');
+ await expect(finding).toHaveText([expected[0]]);
  await finding.first().click();
+ await filter.selectOption('SMALL_TEXT');
+ await expect(finding).toHaveText([expected[1]]);
+ await filter.selectOption('');
+ await expect(finding.first()).toHaveAttribute('aria-pressed', 'true');
  await expect(page.locator('#selection-detail')).toContainText('0.2498 pt');
  await finding.last().click();
  await expect(page.locator('#selection-detail')).toContainText('5.9998 pt');
@@ -30,6 +37,8 @@ test('near-threshold findings show distinct point sizes and the shortfall online
   const replay = await offline.newPage();
   await replay.goto(pathToFileURL(path).href);
   await expect(replay.locator('[data-finding]')).toHaveText(expected);
+  await replay.getByLabel('按问题类型筛选').selectOption('SMALL_TEXT');
+  await expect(replay.locator('[data-finding]')).toHaveText([expected[1]]);
   await expect(replay.locator('#selection-detail')).toContainText('5.9998 pt');
  } finally {
   await offline.close();
