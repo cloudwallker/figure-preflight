@@ -94,3 +94,5 @@ python scripts/rank_findings.py examples/bad-85mm.json
 ```
 
 `python scripts/rank_findings.py report.json --rule SMALL_TEXT --top 10` ranks the ten largest relative text shortfalls. Use `THIN_STROKE` for strokes. The complete input is checked before filtering.
+
+Filter the findings list by small text or thin strokes in the app or saved HTML. The selection stays pinned while you filter. `--top` ranks the original measurements before rounding the displayed percentage.

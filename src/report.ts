@@ -51,6 +51,21 @@ export function mountReport(report:FigureReport,prepared:PreparedSvg,target:HTML
   const digits=pointDecimals(f.actualPt,f.thresholdPt);
   const gap=(f.thresholdPt-f.actualPt).toFixed(digits);
   const button=element('button',`${f.ruleId==='SMALL_TEXT'?'小字':'细线'} · ${f.actualPt.toFixed(digits)} pt < ${f.thresholdPt} pt · 差 ${gap} pt`);button.type='button';button.dataset.finding=f.id;button.dataset.objectId=f.objectId;button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>select(f.objectId));buttons.push(button);list.append(button);}
+ if(buttons.length){
+  const filter=element('select'),count=element('span');
+  filter.setAttribute('aria-label','按问题类型筛选');
+  count.setAttribute('role','status');
+  for(const [value,label] of [['','全部问题'],['SMALL_TEXT','小字'],['THIN_STROKE','细线']]){
+   const option=element('option',label);option.value=value;filter.append(option);
+  }
+  const update=()=>{
+   list.replaceChildren();
+   buttons.forEach((button,i)=>{if(!filter.value||report.findings[i].ruleId===filter.value)list.append(button);});
+   count.textContent=' 显示 '+list.childElementCount+' / '+buttons.length+' 项';
+  };
+  filter.addEventListener('change',update);
+  list.before(filter,count);update();
+ }
  if(font&&font.sha256!==m.environment.font.sha256)throw Error('FONT_SNAPSHOT_MISMATCH');
  for(const mode of PREVIEW_MODES){const panel=element('section','','preview-panel'),title=element('h3',MODE_LABELS[mode]),viewport=element('div','','preview-viewport');panel.append(title,viewport);grid.append(panel);if(report.preview.status==='disabled'){viewport.append(element('p','预览停用：'+report.preview.reasonCodes.join('、'),'preview-disabled'));}else handles.push(createPreview(prepared,mode,viewport,{finalSize:m.finalSize,objects:m.objects,font,revision:m.revision,onSelect:e=>select(e.objectId)}));}
  target.append(element('p','配色由人工复核。四幅模拟不生成配色通过结论。','muted'));

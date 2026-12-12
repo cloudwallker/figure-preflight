@@ -23,8 +23,11 @@ def summarize(data):
             raise ValueError("measured findings require objectId and ruleId strings")
         rows.append({"object": finding["objectId"], "rule": finding["ruleId"],
                      "actual_pt": actual, "threshold_pt": threshold,
-                     "shortfall_percent": round(100 * (max(0, threshold - actual) / threshold), 3)})
-    return sorted(rows, key=lambda row: (-row["shortfall_percent"], row["object"], row["rule"]))
+                     "shortfall_percent": 100 * (max(0, threshold - actual) / threshold)})
+    rows.sort(key=lambda row: (-row["shortfall_percent"], row["object"], row["rule"]))
+    for row in rows:
+        row["shortfall_percent"] = round(row["shortfall_percent"], 3)
+    return rows
 
 
 def main():

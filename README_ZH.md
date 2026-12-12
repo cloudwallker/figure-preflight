@@ -94,3 +94,5 @@ python scripts/rank_findings.py examples/bad-85mm.json
 ```
 
 用 `python scripts/rank_findings.py report.json --rule SMALL_TEXT --top 10` 列出相对字号缺口最大的 10 项。可改用 `THIN_STROKE` 检查细线，筛选前仍校验所有记录。
+
+在线查看或打开离线 HTML 时，可单独查看小字或细线，切换筛选后仍保留选中的图形。`--top` 按原始差距排序，最后才对百分比取整到三位小数。

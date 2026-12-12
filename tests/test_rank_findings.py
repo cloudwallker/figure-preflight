@@ -44,3 +44,9 @@ class RankFindingsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual([(r["object"], r["shortfall_percent"]) for r in json.loads(result.stdout)],
                          [("b", 100.0), ("a", 50.0)])
+
+    def test_top_uses_full_precision_even_when_display_values_tie(self):
+        rows = [{"objectId": name, "ruleId": "SMALL_TEXT", "actualPt": pt, "thresholdPt": 6}
+                for name, pt in [("a", 5.99999), ("z", 5.99998)]]
+        result = self.run_report(rows, "--top", "1")
+        self.assertEqual(json.loads(result.stdout)[0]["object"], "z")
