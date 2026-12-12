@@ -30,11 +30,18 @@ def summarize(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="path to the saved input file")
+    parser.add_argument("--rule", choices=("SMALL_TEXT", "THIN_STROKE"), help="rank only the selected rule")
+    parser.add_argument("--top", type=int, help="show the first N matches after sorting")
     args = parser.parse_args()
+    if args.top is not None and args.top <= 0:
+        parser.error("--top must be positive")
     try:
         with args.input.open(encoding="utf-8-sig") as source:
             data = json.load(source)
         result = summarize(data)
+        if args.rule:
+            result = [item for item in result if item["rule"] == args.rule]
+        result = result[:args.top]
     except (OSError, ValueError, OverflowError) as exc:
         parser.exit(2, f"Invalid input: {exc}\n")
     print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))

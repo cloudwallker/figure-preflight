@@ -92,3 +92,5 @@ Linux 使用 `.venv/bin/python` 与 `npx playwright install --with-deps chromium
 ```sh
 python scripts/rank_findings.py examples/bad-85mm.json
 ```
+
+用 `python scripts/rank_findings.py report.json --rule SMALL_TEXT --top 10` 列出相对字号缺口最大的 10 项。可改用 `THIN_STROKE` 检查细线，筛选前仍校验所有记录。

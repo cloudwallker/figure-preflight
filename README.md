@@ -92,3 +92,5 @@ Rank measured typography and stroke findings by the percentage below their own t
 ```sh
 python scripts/rank_findings.py examples/bad-85mm.json
 ```
+
+`python scripts/rank_findings.py report.json --rule SMALL_TEXT --top 10` ranks the ten largest relative text shortfalls. Use `THIN_STROKE` for strokes. The complete input is checked before filtering.

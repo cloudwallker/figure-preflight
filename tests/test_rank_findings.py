@@ -10,11 +10,24 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "rank_findings.py"
 
 
 class RankFindingsTest(unittest.TestCase):
-    def run_report(self, findings):
+    def run_report(self, findings, *args):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "report.json"
             path.write_text(json.dumps({"schemaVersion": 1, "findings": findings}), encoding="utf-8")
-            return subprocess.run([sys.executable, str(SCRIPT), str(path)], capture_output=True, text=True)
+            return subprocess.run([sys.executable, str(SCRIPT), str(path), *args], capture_output=True, text=True)
+
+    def test_rank_within_selected_rule_and_validate_before_filtering(self):
+        rows = [
+            {"objectId": "line", "ruleId": "THIN_STROKE", "actualPt": 0, "thresholdPt": 1},
+            {"objectId": "label", "ruleId": "SMALL_TEXT", "actualPt": 3, "thresholdPt": 4},
+            {"objectId": "title", "ruleId": "SMALL_TEXT", "actualPt": 2, "thresholdPt": 4},
+        ]
+        result = self.run_report(rows, "--top", "1", "--rule", "SMALL_TEXT")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([r["object"] for r in json.loads(result.stdout)], ["title"])
+        self.assertEqual(self.run_report(rows, "--top", "0").returncode, 2)
+        rows[0]["thresholdPt"] = -1
+        self.assertEqual(self.run_report(rows, "--rule", "SMALL_TEXT").returncode, 2)
 
     def test_rejects_invalid_findings_without_partial_output(self):
         for findings in ({}, [None], [7], [{"actualPt": 2, "thresholdPt": 5, "ruleId": "SMALL_TEXT"}]):
